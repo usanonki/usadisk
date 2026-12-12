@@ -23,18 +23,24 @@
 
     /* 오디오 플레이어 - iframe 크기에 상관없이 아래에 고정 */
     .audio-fixed {
-      position: fixed;
-      left: 50%;
-      bottom: 12px; /* ← 여기서 조절. 작을수록 더 아래로 */
-      transform: translateX(-50%);
-      width: 92%;
-      max-width: 750px;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: transparent;
-    }
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: 88%;
+  max-width: 1200px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  /* ← 가독성을 위한 핵심 */
+  background: rgba(255, 255, 255, 0.55); /* 흰색 반투명 */
+  backdrop-filter: blur(6px); /* 뒤가 살짝 흐려져서 더 잘 보임 */
+  border-radius: 999px; /* 동그란 바 모양 */
+  padding: 8px 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
 
     .icon-btn {
       background: none;
