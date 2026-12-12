@@ -25,21 +25,21 @@
     .audio-fixed {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 16px;
   transform: translateX(-50%);
   width: 88%;
   max-width: 1200px;
   z-index: 9999;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px; /* 12px → 8px, 아이콘 간격 좁히기 */
 
-  /* ← 가독성을 위한 핵심 */
-  background: rgba(255, 255, 255, 0.55); /* 흰색 반투명 */
-  backdrop-filter: blur(6px); /* 뒤가 살짝 흐려져서 더 잘 보임 */
-  border-radius: 999px; /* 동그란 바 모양 */
-  padding: 8px 16px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  /* ← 여기가 핵심, 바를 최대한 얇고 투명하게 */
+  background: rgba(255, 255, 255, 0.28); /* 0.55 → 0.28, 더 투명하게 */
+  backdrop-filter: blur(4px);
+  border-radius: 999px;
+  padding: 4px 10px; /* 8px 16px → 4px 10px, 위아래를 딱 붙게 */
+  box-shadow: 0 2px 10px rgba(0,0,0,0.18);
 }
 
     .icon-btn {
