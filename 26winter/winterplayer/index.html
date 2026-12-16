@@ -7,37 +7,35 @@
 <style>
   *{margin:0; padding:0; box-sizing:border-box;}
   body{
-    height:100vh;
     background:#000;
     display:flex;
     justify-content:center;
-    align-items:center;
     color:#fff;
     font-family:"Noto Serif KR", serif;
     overflow:hidden;
   }
 
-  /* 원본 같은 액자 */
-  .frame{
+  /* 높이 고정 - usadisk에서 잘리는 거 방지 */
+  .stage{
+    position:relative;
     width:360px;
-    height:100vh;
-    max-height:820px;
+    height:820px;
     background:#000;
     border:10px solid #1a1a1a;
     outline:1px solid #555;
     outline-offset:-6px;
-    display:flex;
-    flex-direction:column;
-    padding:14px 14px 10px;
+    overflow:hidden;
+    flex-shrink:0;
   }
 
-  /* gif - 절대 안 늘어나게 원본 비율 고정 */
+  /* gif - 원본 310x465 그대로 */
   .gif-box{
+    position:absolute;
+    left:50%;
+    top:14px;
+    transform:translateX(-50%);
     width:310px;
     height:465px;
-    margin:0 auto;
-    flex-shrink:0;
-    overflow:hidden;
   }
   .gif-box img{
     width:310px;
@@ -46,23 +44,24 @@
     display:block;
   }
 
-  /* 시가 올라오는 검은 부분 */
+  /* 글자 - gif 위를 흐르게 */
   .scroll-wrap{
-    flex:1;
+    position:absolute;
+    left:0; right:0; top:0; bottom:0;
     overflow:hidden;
-    position:relative;
-    margin-top:18px;
-    padding:0 18px;
+    /* 아래쪽만 살짝 어둡게 - 글자 잘 보이게 */
+    background:linear-gradient(to bottom, transparent 42%, rgba(0,0,0,0.55) 58%, rgba(0,0,0,0.85) 100%);
   }
   .scroll-text{
     position:absolute;
     top:100%;
-    left:18px;
-    right:18px;
+    left:32px;
+    right:32px;
     text-align:left;
     line-height:2.1;
     font-size:17px;
     white-space:pre-line;
+    text-shadow:0 2px 10px rgba(0,0,0,1), 0 0 6px rgba(0,0,0,1);
     animation:up 60s linear infinite;
   }
   .scroll-text b{
@@ -70,14 +69,13 @@
     font-size:19px;
     margin-bottom:24px;
   }
-  .one{padding-bottom:120px;}
+  .one{padding-bottom:140px;}
 
   @keyframes up{
     from{ transform:translateY(0); }
     to{ transform:translateY(-50%); }
   }
 
-  /* 오디오 - 우측 하단 */
   .audio-fixed{
     position:fixed;
     right:16px;
@@ -92,16 +90,11 @@
     width:250px;
     height:36px;
   }
-  @media(max-width:480px){
-    .frame{width:100%; border-width:7px; padding:10px 10px 8px;}
-    .gif-box, .gif-box img{width:100%; height:auto; aspect-ratio:310/465;}
-    .audio-fixed audio{width:200px;}
-  }
 </style>
 </head>
 <body>
 
-<div class="frame">
+<div class="stage">
   <div class="gif-box">
     <img src="cover.gif" alt="겨울 밤 가로등">
   </div>
