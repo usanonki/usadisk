@@ -8,59 +8,84 @@
   *{margin:0; padding:0; box-sizing:border-box;}
   body{
     height:100vh;
-    overflow:hidden;
-    background:#0b1220 url("cover.gif") center/cover no-repeat;
-    color:#fff;
-    font-family:"Noto Serif KR", serif;
-  }
-  body::before{
-    content:"";
-    position:fixed; inset:0;
-    background:rgba(0,0,0,0.45);
-    z-index:0;
-  }
-
-  .scroll-wrap{
-    position:relative;
-    z-index:1;
-    height:100vh;
-    overflow:hidden;
+    background:#000;
     display:flex;
     justify-content:center;
+    align-items:center;
+    color:#fff;
+    font-family:"Noto Serif KR", serif;
+    overflow:hidden;
+  }
+
+  /* 원본 같은 액자 */
+  .frame{
+    width:360px;
+    height:100vh;
+    max-height:820px;
+    background:#000;
+    border:10px solid #1a1a1a;
+    outline:1px solid #555;
+    outline-offset:-6px;
+    display:flex;
+    flex-direction:column;
+    padding:14px 14px 10px;
+  }
+
+  /* gif - 절대 안 늘어나게 원본 비율 고정 */
+  .gif-box{
+    width:310px;
+    height:465px;
+    margin:0 auto;
+    flex-shrink:0;
+    overflow:hidden;
+  }
+  .gif-box img{
+    width:310px;
+    height:465px;
+    object-fit:contain;
+    display:block;
+  }
+
+  /* 시가 올라오는 검은 부분 */
+  .scroll-wrap{
+    flex:1;
+    overflow:hidden;
+    position:relative;
+    margin-top:18px;
+    padding:0 18px;
   }
   .scroll-text{
     position:absolute;
     top:100%;
-    width:min(90%, 620px);
-    text-align:center;
-    line-height:2.15;
-    font-size:20px;
-    text-shadow:0 2px 12px rgba(0,0,0,.8);
+    left:18px;
+    right:18px;
+    text-align:left;
+    line-height:2.1;
+    font-size:17px;
     white-space:pre-line;
     animation:up 60s linear infinite;
   }
   .scroll-text b{
     display:block;
-    font-size:30px;
-    letter-spacing:4px;
-    margin-bottom:28px;
+    font-size:19px;
+    margin-bottom:24px;
   }
-  .one{padding-bottom:160px;}
+  .one{padding-bottom:120px;}
 
   @keyframes up{
     from{ transform:translateY(0); }
     to{ transform:translateY(-50%); }
   }
 
+  /* 오디오 - 우측 하단 */
   .audio-fixed{
     position:fixed;
     right:16px;
     bottom:16px;
     z-index:9999;
-    background:rgba(0,0,0,0.55);
+    background:rgba(0,0,0,0.6);
     padding:8px 10px;
     border-radius:30px;
-    backdrop-filter:blur(4px);
   }
   .audio-fixed audio{
     display:block;
@@ -68,15 +93,21 @@
     height:36px;
   }
   @media(max-width:480px){
-    .scroll-text{font-size:17px; line-height:2;}
+    .frame{width:100%; border-width:7px; padding:10px 10px 8px;}
+    .gif-box, .gif-box img{width:100%; height:auto; aspect-ratio:310/465;}
     .audio-fixed audio{width:200px;}
   }
 </style>
 </head>
 <body>
 
-<div class="scroll-wrap">
-  <div class="scroll-text">
+<div class="frame">
+  <div class="gif-box">
+    <img src="cover.gif" alt="겨울 밤 가로등">
+  </div>
+
+  <div class="scroll-wrap">
+    <div class="scroll-text">
 
 <div class="one"><b>겨울의 기도</b>
 한 사람을 사랑하고
@@ -146,6 +177,7 @@
 신이 내린 최고의 아름다운 선물이니
 영원까지 함께하게 하소서!</div>
 
+    </div>
   </div>
 </div>
 
