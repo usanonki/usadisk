@@ -1,1 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>겨울의 기도</title>
+<style>
+  *{margin:0; padding:0; box-sizing:border-box;}
+  body{
+    height:100vh;
+    overflow:hidden;
+    background:#0b1220 url("cover.gif") center/cover no-repeat;
+    color:#fff;
+    font-family:"Noto Serif KR", serif;
+  }
+  /* 어두운 막 - 글자가 잘 보이게 */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.45);
+    z-index:0;
+  }
 
+  /* 자막 영역 */
+  .scroll-wrap{
+    position:relative;
+    z-index:1;
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+  }
+  .scroll-text{
+    position:absolute;
+    bottom:-100%;
+    width:min(90%, 620px);
+    text-align:center;
+    line-height:2.15;
+    font-size:20px;
+    text-shadow:0 2px 12px rgba(0,0,0,.8);
+    animation:up 55s linear infinite;
+    white-space:pre-line;
+  }
+  .scroll-text b{
+    display:block;
+    font-size:30px;
+    letter-spacing:4px;
+    margin-bottom:28px;
+  }
+  .gap{height:120px;}
+
+  @keyframes up{
+    from{ transform:translateY(0); }
+    to{ transform:translateY(-220%); }
+  }
+
+  /* 오디오 - 우측 하단 */
+  .audio-fixed{
+    position:fixed;
+    right:16px;
+    bottom:16px;
+    z-index:9999;
+    background:rgba(0,0,0,0.55);
+    padding:8px 10px;
+    border-radius:30px;
+    backdrop-filter:blur(4px);
+  }
+  .audio-fixed audio{
+    display:block;
+    width:250px;
+    height:36px;
+  }
+  @media(max-width:480px){
+    .scroll-text{font-size:17px; line-height:2;}
+    .audio-fixed audio{width:200px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-wrap">
+  <div class="scroll-text"><b>겨울의 기도</b>
+한 사람을 사랑하고
+느끼는 마음이
+가볍지 않게 하소서!
+
+사람을 사랑하고
+기뻐하는 것은
+아름답고 고귀한 것이니
+축복받게 하소서!
+
+헛된 사랑은
+이 세상 하나도 없으니
+아프지 않게 하소서!
+
+그 사랑으로 인하여
+다른 사람의 아픔을
+헤아리는 마음을 주소서
+
+그 사랑으로 인하여
+눈물 나도록 깊고 아픈 노래를
+부를 수 있게 하소서!
+
+사람을 사랑한다는 것은
+결점까지 끌어안는 마음이니
+영원을 위해 기도하게 하소서!
+
+사랑은 시리도록 고독한 것이니
+오래 참고 잠잠히 기다리는
+인내를 허락하소서
+
+사람을 사랑한다는 것은
+신이 내린 최고의 아름다운 선물이니
+영원까지 함께하게 하소서!
+<div class="gap"></div>
+<b>겨울의 기도</b>
+한 사람을 사랑하고
+느끼는 마음이
+가볍지 않게 하소서!
+
+사람을 사랑하고
+기뻐하는 것은
+아름답고 고귀한 것이니
+축복받게 하소서!
+
+헛된 사랑은
+이 세상 하나도 없으니
+아프지 않게 하소서!
+
+그 사랑으로 인하여
+다른 사람의 아픔을
+헤아리는 마음을 주소서
+
+그 사랑으로 인하여
+눈물 나도록 깊고 아픈 노래를
+부를 수 있게 하소서!
+
+사람을 사랑한다는 것은
+결점까지 끌어안는 마음이니
+영원을 위해 기도하게 하소서!
+
+사랑은 시리도록 고독한 것이니
+오래 참고 잠잠히 기다리는
+인내를 허락하소서
+
+사람을 사랑한다는 것은
+신이 내린 최고의 아름다운 선물이니
+영원까지 함께하게 하소서!
+  </div>
+</div>
+
+<div class="audio-fixed">
+  <audio controls loop src="https://64.media.tumblr.com/27d7524d17fe4e2f97fbf394f449f82d/adccaede0a09481a-a3/7684aa3dc47cbdc957f91b2a62a402a042d6d7d2.mp3"></audio>
+</div>
+
+</body>
+</html>
