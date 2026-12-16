@@ -83,9 +83,9 @@
   }
 
   @keyframes up{
-    from{ transform:translateY(0); }
-    to{ transform:translateY(-50%); }
-  }
+  from{ transform:translateY(0); }
+  to{ transform:translateY(calc(-1 * var(--repeat-height))); }
+}
 
   .audio-fixed{
     position:fixed;
@@ -188,6 +188,24 @@
 <div class="audio-fixed">
   <audio controls loop src="https://64.media.tumblr.com/27d7524d17fe4e2f97fbf394f449f82d/adccaede0a09481a-a3/7684aa3dc47cbdc957f91b2a62a402a042d6d7d2.mp3"></audio>
 </div>
+
+ <script>
+  const scrollText = document.querySelector('.scroll-text');
+  const firstPoem = document.querySelector('.one');
+
+  function setScrollHeight() {
+    const height = firstPoem.offsetHeight;
+
+    scrollText.style.setProperty(
+      '--repeat-height',
+      height + 'px'
+    );
+  }
+
+  setScrollHeight();
+  window.addEventListener('resize', setScrollHeight);
+</script>
+
 
 </body>
 </html>
