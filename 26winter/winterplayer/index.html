@@ -18,7 +18,6 @@
     overflow:hidden;
   }
 
-  /* usadisk iframe 높이에 맞춰 전체 액자 높이를 446px로 컴팩트하게 조정 */
   .stage{
     position:relative;
     width:320px;
@@ -31,7 +30,6 @@
     flex-shrink:0;
   }
 
-  /* GIF가 상하좌우 잘림 없이 액자 안에 꽉 차게 배치 */
   .gif-box{
     position:absolute;
     inset:0;
@@ -46,7 +44,6 @@
     display:block;
   }
 
-  /* 글자가 잘 읽히도록 아래쪽을 어둡게 그라데이션 처리 */
   .scroll-wrap{
     position:absolute;
     inset:0;
@@ -70,9 +67,9 @@
     white-space:pre-line;
     color:#FFF6D8;
     text-shadow:0 2px 6px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,0.9);
-    /* 첫 시작 시 화면 아래(430px)에서 출발하도록 여백 부여 */
     padding-top:430px;
-    animation:up 55s linear infinite;
+    /* 전체 시가 끝까지 흐를 수 있도록 재생 시간을 95s로 조정 */
+    animation:up 95s linear infinite;
   }
 
   .scroll-text b{
@@ -81,12 +78,10 @@
     margin-bottom:20px;
   }
 
-  /* 첫 번째 시와 두 번째 시 사이의 간격 */
   .one{
-    padding-bottom:120px;
+    padding-bottom:80px;
   }
 
-  /* 정확히 절반(-50%)만큼 올라가면 두 번째 시가 첫 번째 시와 똑같은 위치에 와서 끊김 없이 반복됨 */
   @keyframes up{
     from{ transform:translateY(0); }
     to{ transform:translateY(-50%); }
