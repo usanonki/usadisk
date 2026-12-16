@@ -13,7 +13,6 @@
     color:#fff;
     font-family:"Noto Serif KR", serif;
   }
-  /* 어두운 막 - 글자가 잘 보이게 */
   body::before{
     content:"";
     position:fixed; inset:0;
@@ -21,7 +20,6 @@
     z-index:0;
   }
 
-  /* 자막 영역 */
   .scroll-wrap{
     position:relative;
     z-index:1;
@@ -32,14 +30,14 @@
   }
   .scroll-text{
     position:absolute;
-    bottom:-100%;
+    top:100%;
     width:min(90%, 620px);
     text-align:center;
     line-height:2.15;
     font-size:20px;
     text-shadow:0 2px 12px rgba(0,0,0,.8);
-    animation:up 55s linear infinite;
     white-space:pre-line;
+    animation:up 70s linear infinite;
   }
   .scroll-text b{
     display:block;
@@ -47,14 +45,13 @@
     letter-spacing:4px;
     margin-bottom:28px;
   }
-  .gap{height:120px;}
+  .one{padding-bottom:160px;}
 
   @keyframes up{
     from{ transform:translateY(0); }
-    to{ transform:translateY(-220%); }
+    to{ transform:translateY(-50%); }
   }
 
-  /* 오디오 - 우측 하단 */
   .audio-fixed{
     position:fixed;
     right:16px;
@@ -79,7 +76,9 @@
 <body>
 
 <div class="scroll-wrap">
-  <div class="scroll-text"><b>겨울의 기도</b>
+  <div class="scroll-text">
+
+<div class="one"><b>겨울의 기도</b>
 한 사람을 사랑하고
 느끼는 마음이
 가볍지 않게 하소서!
@@ -111,9 +110,9 @@
 
 사람을 사랑한다는 것은
 신이 내린 최고의 아름다운 선물이니
-영원까지 함께하게 하소서!
-<div class="gap"></div>
-<b>겨울의 기도</b>
+영원까지 함께하게 하소서!</div>
+
+<div class="one"><b>겨울의 기도</b>
 한 사람을 사랑하고
 느끼는 마음이
 가볍지 않게 하소서!
@@ -145,7 +144,8 @@
 
 사람을 사랑한다는 것은
 신이 내린 최고의 아름다운 선물이니
-영원까지 함께하게 하소서!
+영원까지 함께하게 하소서!</div>
+
   </div>
 </div>
 
