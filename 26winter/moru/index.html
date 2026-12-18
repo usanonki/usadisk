@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Request music for mohroo</title>
 
-  <!-- Font Awesome 아이콘 -->
   <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -13,12 +12,23 @@
     body {
       margin: 0;
       height: 100vh;
-      background: url('cover.jpg') no-repeat center center;
-      background-size: cover;
       overflow: hidden;
       font-family: sans-serif;
       color: #f5f5f5;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      background: #000;
+    }
+
+    /* 배경 2장을 겹쳐서 부드럽게 교체 */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      transition: opacity 1.4s ease;
+      z-index: -1;
+      pointer-events: none;
     }
 
     .player-ui {
@@ -39,6 +49,15 @@
       font-size: clamp(16px, 4.5vmin, 24px);
     }
 
+    .sub-title {
+      margin: 4px 0 10px 0;
+      font-size: clamp(12px, 2.2vmin, 16px);
+      opacity: 1;
+      transition: opacity 0.6s ease;
+      color: #f2e7c9;
+      line-height: 1.4;
+    }
+
     .track-list {
       list-style: none;
       padding: 0;
@@ -54,16 +73,13 @@
       font-size: clamp(12px, 2.2vmin, 18px);
     }
 
-    .track-list li:hover {
-      color: #ffffff;
-    }
+    .track-list li:hover { color: #ffffff; }
 
     .track-list li.active {
       color: #ffe566;
       font-weight: bold;
     }
 
-    /* 버튼 크기 축소 버전 */
     .controls {
       display: flex;
       align-items: center;
@@ -90,22 +106,15 @@
       font-size: 20px;
     }
 
-    .controls button:hover {
-      transform: scale(1.05);
-    }
+    .controls button:hover { transform: scale(1.05); }
+    .controls button:active { transform: scale(0.92); }
 
-    .controls button:active {
-      transform: scale(0.92);
-    }
-
-    /* 프리셋 1: Light */
     .btn-light {
       background: rgba(255, 255, 255, 0.25);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.5);
     }
 
-    /* 프리셋 2: Neon */
     .btn-neon {
       background: rgba(0, 255, 200, 0.25);
       color: #00ffc8;
@@ -113,63 +122,46 @@
       text-shadow: 0 0 6px rgba(0, 255, 200, 0.8);
     }
 
-    /* 프리셋 3: Dark */
     .btn-dark {
       background: rgba(0, 0, 0, 0.45);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.3);
     }
 
-    /* 볼륨 컨테이너 (Flexbox 적용) */
-.volume-container {
-  display: flex;
-  align-items: center;  /* 세로 중앙 정렬 */
-  gap: 10px;            /* 아이콘과 볼륨바 사이 간격 */
-  margin-top: 14px;
-}
+    .volume-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
 
-/* 볼륨 아이콘 스타일 */
-#volumeIcon {
-  font-size: 16px;
-  cursor: pointer;
-  width: 20px;          /* 아이콘 교체 시 위치 흔들림 방지 */
-  text-align: center;
-  transition: opacity 0.2s;
-}
+    #volumeIcon {
+      font-size: 16px;
+      cursor: pointer;
+      width: 20px;
+      text-align: center;
+      transition: opacity 0.2s;
+    }
 
-#volumeIcon:hover {
-  opacity: 0.8;
-}
+    #volumeIcon:hover { opacity: 0.8; }
 
-/* 기존 #volumeBar 스타일에서 margin-top만 제거 */
-#volumeBar {
-  width: 120px;
-  cursor: pointer;
-  accent-color: #e9d26f; /* 부드러운 노란색 (재생 중인 곡 색상과 통일) */
-}
-
-.sub-title {
-  margin: 4px 0 10px 0;
-  font-size: clamp(12px, 2.2vmin, 16px);
-  opacity: 1;
-  transition: opacity 0.6s ease;
-  color: #f2e7c9; /* 추천 컬러 */
-}
-
+    #volumeBar {
+      width: 120px;
+      cursor: pointer;
+      accent-color: #e9d26f;
+    }
   </style>
 </head>
 <body>
+
+  <div class="bg-layer" id="bgA" style="opacity: 1;"></div>
+  <div class="bg-layer" id="bgB" style="opacity: 0;"></div>
 
   <div class="player-ui">
     <h1>House Of <br>The Rising Sun</h1>
     <h3 class="sub-title" id="autoText">해 뜨는 집<br>세 그룹 아티스트 정도로만.</h3>
 
-    <ul class="track-list" id="trackList">
-      <li>The Animals</li>
-      <li>The Ventures</li>
-      <li>Gigi Vibes Band</li>
-      
-    </ul>
+    <ul class="track-list" id="trackList"></ul>
 
     <audio id="musicPlayer"></audio>
 
@@ -179,235 +171,196 @@
       <button id="nextBtn"><i class="fa-solid fa-forward"></i></button>
     </div>
 
-    <!-- 🔊 볼륨 컨트롤 영역 (아이콘 + 볼륨바) -->
-<div class="volume-container">
-  <i class="fa-solid fa-volume-high" id="volumeIcon"></i>
-  <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="0.4">
-</div>
-
-</div> 
+    <div class="volume-container">
+      <i class="fa-solid fa-volume-high" id="volumeIcon"></i>
+      <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="0.4">
+    </div>
+  </div>
 
   <script>
-    /* ============================
-    ✔ 프리셋 선택
-    ============================ */
-const PRESET = "light";   // "light" / "neon" / "dark"
+    const PRESET = "light";   // "light" / "neon" / "dark"
 
-function applyPreset() {
-  const prev = document.getElementById("prevBtn");
-  const play = document.getElementById("playPauseBtn");
-  const next = document.getElementById("nextBtn");
+    ["prevBtn", "playPauseBtn", "nextBtn"].forEach(id => {
+      document.getElementById(id).classList.add(`btn-${PRESET}`);
+    });
 
-  prev.classList.add(`btn-${PRESET}`);
-  play.classList.add(`btn-${PRESET}`);
-  next.classList.add(`btn-${PRESET}`);
-}
+    /* ===== 바꿀 곳 1 : 배경 3장 ===== */
+    const covers = ["cover.jpg", "cover1.jpg", "cover2.jpg"];
+    let coverIndex = 0;
+    let activeIsA = true;
 
-applyPreset();
+    const bgA = document.getElementById("bgA");
+    const bgB = document.getElementById("bgB");
 
+    covers.forEach(src => {
+      const img = new Image();
+      img.src = src;
+    });
 
-/* ============================
-    ✔ 오디오 플레이어 기능
-    ============================ */
-const playlist = [
-  { title: "한잔해", url: "music.mp3" },
-  { title: "오빠만 믿어", url: "music1.mp3" },
-  { title: "물방아 도는내력", url: "music2.mp3" },
-  { title: "사랑사랑 누가 말했나", url: "https://blog.kakaocdn.net/dn/cC0WXd/btsmiG70QAF/HplZ2Vc6KdZBSSgk4kwKbk/tfile.mp3" },
-];
+    bgA.style.backgroundImage = `url('${covers[0]}')`;
 
-let currentIndex = 0;
-const player = document.getElementById("musicPlayer");
-const trackListItems = document.querySelectorAll("#trackList li");
-const playPauseBtn = document.getElementById("playPauseBtn");
-const prevBtn = document.getElementById("prevBtn");
-const nextBtn = document.getElementById("nextBtn");
-const volumeBar = document.getElementById("volumeBar");
+    function rotateCover() {
+      coverIndex = (coverIndex + 1) % covers.length;
+      const incoming = activeIsA ? bgB : bgA;
+      const outgoing = activeIsA ? bgA : bgB;
 
-function playTrack(index) {
-  currentIndex = (index + playlist.length) % playlist.length;
-  player.src = playlist[currentIndex].url;
-  player.play();
-  updateActiveTrack(currentIndex);
-}
-
-function updateActiveTrack(index) {
-  trackListItems.forEach((item, i) => {
-    item.classList.toggle("active", i === index);
-  });
-}
-
-function togglePlayPause() {
-  if (player.paused) {
-    player.play();
-  } else {
-    player.pause();
-  }
-}
-
-player.addEventListener("play", () => {
-  playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-});
-
-player.addEventListener("pause", () => {
-  playPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-});
-
-// 재생/일시정지 버튼
-playPauseBtn.addEventListener("click", togglePlayPause);
-
-
-/* ============================
-    ✔ 페이드 효과 개선 (볼륨 에러 방지 & 설정값 반영)
-    ============================ */
-function fadeOut(callback) {
-  let vol = player.volume;
-  const fade = setInterval(() => {
-    // 음수로 내려가 에러(DOMException)가 나는 것을 방지
-    vol = Math.max(0, vol - 0.04); 
-    player.volume = vol;
-    
-    if (vol === 0) {
-      clearInterval(fade);
-      callback();  // 다음 곡 재생 호출
+      incoming.style.backgroundImage = `url('${covers[coverIndex]}')`;
+      incoming.style.opacity = "1";
+      outgoing.style.opacity = "0";
+      activeIsA = !activeIsA;
     }
-  }, 40);
-}
 
-function fadeIn() {
-  let vol = 0;
-  // 하드코딩된 0.4 대신, 사용자가 맞춘 현재 볼륨 슬라이더 값 가져오기
-  const targetVolume = parseFloat(volumeBar.value); 
-  player.volume = 0;
-  
-  const fade = setInterval(() => {
-    // 목표 볼륨을 넘지 않도록 방지
-    vol = Math.min(targetVolume, vol + 0.04); 
-    player.volume = vol;
-    
-    if (vol >= targetVolume) {
-      clearInterval(fade);
+    setInterval(rotateCover, 12000); // 12초마다 배경 교체
+
+    /* ===== 바꿀 곳 2 : 노래 4곡 ===== */
+    const playlist = [
+      { title: "한잔해", url: "music.mp3" },
+      { title: "오빠만 믿어", url: "music1.mp3" },
+      { title: "물방아 도는내력", url: "music2.mp3" },
+      { title: "사랑사랑 누가 말했나", url: "https://blog.kakaocdn.net/dn/cC0WXd/btsmiG70QAF/HplZ2Vc6KdZBSSgk4kwKbk/tfile.mp3" }
+    ];
+
+    let currentIndex = 0;
+    const player = document.getElementById("musicPlayer");
+    const trackList = document.getElementById("trackList");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const volumeBar = document.getElementById("volumeBar");
+    const volumeIcon = document.getElementById("volumeIcon");
+
+    // 리스트를 playlist에서 자동 생성 (4곡 전부 표시)
+    playlist.forEach((track, index) => {
+      const li = document.createElement("li");
+      li.textContent = track.title;
+      li.addEventListener("click", () => {
+        if (currentIndex === index) {
+          if (player.paused) player.play();
+        } else {
+          fadeOut(() => { playTrack(index); fadeIn(); });
+        }
+      });
+      trackList.appendChild(li);
+    });
+
+    const trackListItems = document.querySelectorAll("#trackList li");
+
+    function playTrack(index) {
+      currentIndex = (index + playlist.length) % playlist.length;
+      player.src = playlist[currentIndex].url;
+      player.play();
+      updateActiveTrack(currentIndex);
     }
-  }, 40);
-}
 
-
-/* ============================
-    ✔ 이벤트 리스너 통합 적용
-    ============================ */
-// 1. 리스트 아이템 클릭 시
-trackListItems.forEach((item, index) => {
-  item.addEventListener("click", () => {
-    if (currentIndex === index) {
-      // 이미 선택돼 있는 곡(특히 첫 곡)인데 아직 재생 전이라면 바로 재생
-      if (player.paused) {
-        player.play();
-      }
-    } else {
-      fadeOut(() => {
-        playTrack(index);
-        fadeIn();
+    function updateActiveTrack(index) {
+      trackListItems.forEach((item, i) => {
+        item.classList.toggle("active", i === index);
       });
     }
-  });
-});
 
-// 2. 이전 곡, 다음 곡, 곡 종료 시
-prevBtn.addEventListener("click", () => {
-  fadeOut(() => {
-    playTrack(currentIndex - 1);
-    fadeIn();
-  });
-});
+    playPauseBtn.addEventListener("click", () => {
+      player.paused ? player.play() : player.pause();
+    });
 
-nextBtn.addEventListener("click", () => {
-  fadeOut(() => {
-    playTrack(currentIndex + 1);
-    fadeIn();
-  });
-});
+    player.addEventListener("play", () => {
+      playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+    });
 
-player.addEventListener("ended", () => {
-  fadeOut(() => {
-    playTrack(currentIndex + 1);
-    fadeIn();
-  });
-});
+    player.addEventListener("pause", () => {
+      playPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+    });
 
-/* ============================
-    ✔ 초기화
-    ============================ */
-player.src = playlist[currentIndex].url;
-player.volume = volumeBar.value; // 초기 볼륨도 슬라이더 값 기준으로 맞춤
-updateActiveTrack(currentIndex);
+    function fadeOut(callback) {
+      let vol = player.volume;
+      const fade = setInterval(() => {
+        vol = Math.max(0, vol - 0.04);
+        player.volume = vol;
+        if (vol === 0) {
+          clearInterval(fade);
+          callback();
+        }
+      }, 40);
+    }
 
-// 🔊 볼륨 조절 기능
-const volumeIcon = document.getElementById("volumeIcon");
-let lastVolume = 0.4; // 음소거 해제 시 복구할 볼륨 기억
+    function fadeIn() {
+      let vol = 0;
+      const targetVolume = parseFloat(volumeBar.value);
+      player.volume = 0;
+      const fade = setInterval(() => {
+        vol = Math.min(targetVolume, vol + 0.04);
+        player.volume = vol;
+        if (vol >= targetVolume) clearInterval(fade);
+      }, 40);
+    }
 
-// 볼륨 크기에 따라 아이콘 변경하는 함수
-function updateVolumeIcon(vol) {
-  volumeIcon.className = "fa-solid "; // 기존 클래스 초기화
-  
-  if (vol === 0) {
-    volumeIcon.classList.add("fa-volume-xmark"); // 🔇 음소거
-  } else if (vol < 0.3) {
-    volumeIcon.classList.add("fa-volume-off");   // 🔈 작은 볼륨
-  } else if (vol < 0.7) {
-    volumeIcon.classList.add("fa-volume-low");   // 🔉 중간 볼륨
-  } else {
-    volumeIcon.classList.add("fa-volume-high");  // 🔊 큰 볼륨
-  }
-}
+    prevBtn.addEventListener("click", () => {
+      fadeOut(() => { playTrack(currentIndex - 1); fadeIn(); });
+    });
 
-// 볼륨 슬라이더 조절 시 아이콘 업데이트 (중복 리스너 제거, 하나로 통합)
-volumeBar.addEventListener("input", () => {
-  const vol = parseFloat(volumeBar.value);
-  player.volume = vol;
-  updateVolumeIcon(vol);
-});
+    nextBtn.addEventListener("click", () => {
+      fadeOut(() => { playTrack(currentIndex + 1); fadeIn(); });
+    });
 
-// 아이콘 클릭 시 음소거 / 음소거 해제 토글
-volumeIcon.addEventListener("click", () => {
-  if (player.volume > 0) {
-    lastVolume = player.volume; // 현재 볼륨 저장
-    player.volume = 0;
-    volumeBar.value = 0;
-    updateVolumeIcon(0);
-  } else {
-    player.volume = lastVolume; // 이전 볼륨으로 복구
-    volumeBar.value = lastVolume;
-    updateVolumeIcon(lastVolume);
-  }
-});
+    player.addEventListener("ended", () => {
+      playTrack(currentIndex + 1);
+      fadeIn();
+    });
 
-/* ============================
-    ✔ h3 자동 순환 텍스트 (10초 간격)
-============================ */
-const messages = [
-  "한잔해,오빠만 믿어, 물방아 도는내력, 사랑사랑 누가말했나 <br>그리고 70년대 고고장?<br>나이트글럽, 영등포 백악관 풍경과 함께",
-  <br>다같이 흔들어요^^"
-];
+    // 초기화
+    player.src = playlist[0].url;
+    player.volume = parseFloat(volumeBar.value);
+    updateActiveTrack(0);
 
-let msgIndex = 0;
-const autoText = document.getElementById("autoText");
+    // 볼륨
+    let lastVolume = 0.4;
 
-function rotateText() {
-  msgIndex = (msgIndex + 1) % messages.length;
+    function updateVolumeIcon(vol) {
+      volumeIcon.className = "fa-solid ";
+      if (vol === 0) volumeIcon.classList.add("fa-volume-xmark");
+      else if (vol < 0.3) volumeIcon.classList.add("fa-volume-off");
+      else if (vol < 0.7) volumeIcon.classList.add("fa-volume-low");
+      else volumeIcon.classList.add("fa-volume-high");
+    }
 
-  // 페이드 아웃
-  autoText.style.opacity = 0;
+    volumeBar.addEventListener("input", () => {
+      const vol = parseFloat(volumeBar.value);
+      player.volume = vol;
+      updateVolumeIcon(vol);
+    });
 
-  setTimeout(() => {
-    autoText.innerHTML = messages[msgIndex];
-    autoText.style.opacity = 1; // 페이드 인
-  }, 600); // 페이드 아웃 후 교체
-}
+    volumeIcon.addEventListener("click", () => {
+      if (player.volume > 0) {
+        lastVolume = player.volume;
+        player.volume = 0;
+        volumeBar.value = 0;
+        updateVolumeIcon(0);
+      } else {
+        player.volume = lastVolume;
+        volumeBar.value = lastVolume;
+        updateVolumeIcon(lastVolume);
+      }
+    });
 
-// 10초 간격으로 순환
-setInterval(rotateText, 10000);
+    updateVolumeIcon(parseFloat(volumeBar.value));
 
+    /* h3 자동 순환 텍스트 */
+    const messages = [
+      "해 뜨는 집<br>세 그룹 아티스트 정도로만.",
+      "한잔해, 오빠만 믿어, 물방아 도는내력,<br>사랑사랑 누가 말했나<br>그리고 70년대 고고장?<br>나이트클럽, 영등포 백악관 풍경과 함께",
+      "다같이 흔들어요^^"
+    ];
 
+    let msgIndex = 0;
+    const autoText = document.getElementById("autoText");
+
+    setInterval(() => {
+      msgIndex = (msgIndex + 1) % messages.length;
+      autoText.style.opacity = 0;
+      setTimeout(() => {
+        autoText.innerHTML = messages[msgIndex];
+        autoText.style.opacity = 1;
+      }, 600);
+    }, 10000);
   </script>
 </body>
 </html>
