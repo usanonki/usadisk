@@ -13,8 +13,6 @@
     body {
   margin: 0;
   height: 100vh;
-  background: url('cover.gif') no-repeat center center;  /* 초기값을 cover.gif로 */
-  background-size: cover;
   overflow: hidden;
   font-family: sans-serif;
   color: #f5f5f5;
@@ -157,9 +155,21 @@
   color: #f2e7c9; /* 추천 컬러 */
 }
 
+.bg {
+  position: fixed;
+  inset: 0;
+  background: no-repeat center center;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease; /* 부드러움은 이 숫자 */
+  z-index: -1;
+}
+#bg1 { opacity: 1; }    
   </style>
 </head>
 <body>
+  <div id="bg1" class="bg"></div>
+  <div id="bg2" class="bg"></div>
 
   <div class="player-ui">
     <h1>Season greetings <br>2026</h1>
@@ -211,17 +221,27 @@ applyPreset();
 ============================ */
 const backgrounds = [
   "cover.gif",
-  "cover1.gif"
+  "cover1.gif",
+  "cover2.gif"   // <-- 여기 추가됐어요
 ];
 
+// 미리 불러오기
+backgrounds.forEach(src => { const img = new Image(); img.src = src; });
+
 let bgIndex = 0;
+let front = document.getElementById("bg1");
+let back  = document.getElementById("bg2");
+
+front.style.backgroundImage = `url('${backgrounds[0]}')`;
 
 function rotateBackground() {
   bgIndex = (bgIndex + 1) % backgrounds.length;
-  document.body.style.backgroundImage = `url('${backgrounds[bgIndex]}')`;
+  back.style.backgroundImage = `url('${backgrounds[bgIndex]}')`;
+  back.style.opacity = 1;
+  front.style.opacity = 0;
+  [front, back] = [back, front];
 }
 
-// 15초마다 배경 변경 (원하는 시간으로 조절 가능)
 setInterval(rotateBackground, 10000);
     
 /* ============================
