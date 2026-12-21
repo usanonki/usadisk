@@ -206,7 +206,24 @@ function applyPreset() {
 
 applyPreset();
 
+/* ============================
+    ✔ 배경 GIF 자동 전환
+============================ */
+const backgrounds = [
+  "cover.gif",
+  "cover1.gif"
+];
 
+let bgIndex = 0;
+
+function rotateBackground() {
+  bgIndex = (bgIndex + 1) % backgrounds.length;
+  document.body.style.backgroundImage = `url('${backgrounds[bgIndex]}')`;
+}
+
+// 15초마다 배경 변경 (원하는 시간으로 조절 가능)
+setInterval(rotateBackground, 15000);
+    
 /* ============================
     ✔ 오디오 플레이어 기능
     ============================ */
