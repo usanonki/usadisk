@@ -11,6 +11,7 @@
       background:url('cover.gif') center/cover no-repeat;
       z-index:2;
     }
+      <div class="song-title" id="song-title"></div>
     .audio-fixed {
       position:fixed; left:50%; bottom:16px; transform:translateX(-50%);
       width:88%; max-width:1200px; z-index:9999;
@@ -51,6 +52,25 @@
       background:rgba(0,0,0,0.55); color:#fff; border:none; border-radius:20px;
       padding:6px 12px; font-size:12px; cursor:pointer; display:none;
     }
+
+        /* 곡명 표시 */
+    .song-title {
+      position: fixed;
+      left: 50%;
+      bottom: 62px; /* 플레이어 바로 위 */
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none; /* 클릭 방해 안 하게 */
+    }
   </style>
 </head>
 <body>
@@ -72,11 +92,11 @@
   </div>
 
   <script>
-    const playlist = [
-      'music.mp3',
-      'music1.mp3',
-      'music2.mp3',
-      'music3.mp3'
+        const playlist = [
+      { file: 'music.mp3',  title: '고독한 양치기' },
+      { file: 'music1.mp3', title: '아드리느를 위한 발라드' },
+      { file: 'music2.mp3', title: '여름에 피어난 마지막 장미' },
+      { file: 'music3.mp3', title: '미련' }
     ];
 
     let currentIndex = 0;
@@ -87,6 +107,7 @@
     const volSlider = document.getElementById('volSlider');
     const timeDisplay = document.getElementById('time-display');
     const fsBtn = document.getElementById('fsBtn');
+    const songTitle = document.getElementById('song-title');
 
     if (window.self !== window.top) fsBtn.style.display = 'block';
     fsBtn.onclick = () => window.open(location.href, '_blank');
@@ -101,8 +122,9 @@
 
     function loadTrack(index, autoPlay = false) {
       currentIndex = (index + playlist.length) % playlist.length;
-      audio.src = playlist[currentIndex];
+            audio.src = playlist[currentIndex].file;
       trackInfo.textContent = `${currentIndex + 1}/${playlist.length}`;
+      songTitle.textContent = playlist[currentIndex].title;
       seekBar.value = 0;
       seekBar.max = 0;
       timeDisplay.textContent = '0:00 / 0:00';
