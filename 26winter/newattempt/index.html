@@ -1,1 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>새로운 시도</title>
 
+  <!-- Font Awesome 아이콘 -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: url('cover1.gif') no-repeat center center;
+      background-size: cover;
+      overflow: hidden;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(40, 15, 20, 0.9);
+    }
+
+    .player-ui {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      /* 갈대+분홍에 맞춘 따뜻한 어두운 박스 */
+      background: rgba(62, 34, 38, 0.52);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      padding: 18px 22px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 205, 220, 0.35);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.30);
+      max-width: min(86vw, 420px);
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(20px, 4.5vmin, 28px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .sub-title {
+      margin: 4px 0 12px 0;
+      font-size: clamp(13px, 2.2vmin, 16px);
+      line-height: 1.55;
+      font-weight: 600;
+      transition: opacity 0.6s ease;
+      color: #ffe0ea; /* 연분홍 크림 */
+    }
+
+    .track-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .track-list li {
+      margin: 3px 0;
+      cursor: pointer;
+      transition: color 0.3s;
+      font-size: clamp(14px, 2.4vmin, 18px);
+      font-weight: 600;
+      color: rgba(255,255,255,0.95);
+    }
+
+    .track-list li:hover { color: #ffffff; }
+
+    .track-list li.active {
+      color: #ffb7d1; /* 후드 분홍 */
+      font-weight: 800;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .controls button {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: transform 0.1s;
+    }
+
+    #playPauseBtn { width: 44px; height: 44px; font-size: 20px; }
+    .controls button:hover { transform: scale(1.05); }
+    .controls button:active { transform: scale(0.92); }
+
+    .btn-light {
+      background: rgba(255, 183, 209, 0.28);
+      color: #ffffff;
+      border: 1px solid rgba(255, 205, 220, 0.85);
+    }
+    .btn-neon {
+      background: rgba(0, 255, 200, 0.25);
+      color: #00ffc8;
+      border: 1px solid rgba(0, 255, 200, 0.6);
+    }
+    .btn-dark {
+      background: rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .volume-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      color: #ffffff;
+    }
+
+    #volumeIcon {
+      font-size: 16px;
+      cursor: pointer;
+      width: 20px;
+      text-align: center;
+    }
+
+    #volumeBar {
+      width: 120px;
+      cursor: pointer;
+      accent-color: #f28bb4; /* 볼륨바도 분홍으로 */
+    }
+  </style>
+</head>
+<body>
+
+  <div class="player-ui">
+    <h1>사월과 오월<br></h1>
+    <h3 class="sub-title" id="autoText">학창시절...<br>통기타...</h3>
+
+    <ul class="track-list" id="trackList">
+      <li>화</li>
+      <li>바다의 여인</li>
+      <li>옛사랑</li>
+      
+    </ul>
+
+    <audio id="musicPlayer"></audio>
+
+    <div class="controls">
+      <button id="prevBtn"><i class="fa-solid fa-backward"></i></button>
+      <button id="playPauseBtn"><i class="fa-solid fa-play"></i></button>
+      <button id="nextBtn"><i class="fa-solid fa-forward"></i></button>
+    </div>
+
+    <!-- 🔊 볼륨 컨트롤 영역 (아이콘 + 볼륨바) -->
+<div class="volume-container">
+  <i class="fa-solid fa-volume-high" id="volumeIcon"></i>
+  <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="0.4">
+</div>
+
+</div> 
+
+  <script>
+    /* ============================
+    ✔ 프리셋 선택
+    ============================ */
+const PRESET = "light";   // "light" / "neon" / "dark"
+
+function applyPreset() {
+  const prev = document.getElementById("prevBtn");
+  const play = document.getElementById("playPauseBtn");
+  const next = document.getElementById("nextBtn");
+
+  prev.classList.add(`btn-${PRESET}`);
+  play.classList.add(`btn-${PRESET}`);
+  next.classList.add(`btn-${PRESET}`);
+}
+
+applyPreset();
+
+
+/* ============================
+    ✔ 오디오 플레이어 기능
+    ============================ */
+const playlist = [
+  { title: "김광일 / 길 바람 아이", url: "https://a.tumblr.com/tumblr_nfvom57nVS1tu534wo1.mp3" },
+  { title: "양파 / 알아요", url: "https://a.tumblr.com/tumblr_p2medh29lz1tu534wo1.mp3" },
+  { title: "헬로핑 / 인생 뭐 있나", url: "https://64.media.tumblr.com/49ec23c09ea96b8cd0469128d4f635a2/62ab028d884df49b-59/ccf9a43ae64abe18a2350a83ab26d0d64efc06da.mp" },
+  
+];
+
+let currentIndex = 0;
+const player = document.getElementById("musicPlayer");
+const trackListItems = document.querySelectorAll("#trackList li");
+const playPauseBtn = document.getElementById("playPauseBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const volumeBar = document.getElementById("volumeBar");
+
+function playTrack(index) {
+  currentIndex = (index + playlist.length) % playlist.length;
+  player.src = playlist[currentIndex].url;
+  player.play();
+  updateActiveTrack(currentIndex);
+}
+
+function updateActiveTrack(index) {
+  trackListItems.forEach((item, i) => {
+    item.classList.toggle("active", i === index);
+  });
+}
+
+function togglePlayPause() {
+  if (player.paused) {
+    player.play();
+  } else {
+    player.pause();
+  }
+}
+
+player.addEventListener("play", () => {
+  playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+});
+
+player.addEventListener("pause", () => {
+  playPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+});
+
+// 재생/일시정지 버튼
+playPauseBtn.addEventListener("click", togglePlayPause);
+
+
+/* ============================
+    ✔ 페이드 효과 개선 (볼륨 에러 방지 & 설정값 반영)
+    ============================ */
+function fadeOut(callback) {
+  let vol = player.volume;
+  const fade = setInterval(() => {
+    // 음수로 내려가 에러(DOMException)가 나는 것을 방지
+    vol = Math.max(0, vol - 0.04); 
+    player.volume = vol;
+    
+    if (vol === 0) {
+      clearInterval(fade);
+      callback();  // 다음 곡 재생 호출
+    }
+  }, 40);
+}
+
+function fadeIn() {
+  let vol = 0;
+  // 하드코딩된 0.4 대신, 사용자가 맞춘 현재 볼륨 슬라이더 값 가져오기
+  const targetVolume = parseFloat(volumeBar.value); 
+  player.volume = 0;
+  
+  const fade = setInterval(() => {
+    // 목표 볼륨을 넘지 않도록 방지
+    vol = Math.min(targetVolume, vol + 0.04); 
+    player.volume = vol;
+    
+    if (vol >= targetVolume) {
+      clearInterval(fade);
+    }
+  }, 40);
+}
+
+
+/* ============================
+    ✔ 이벤트 리스너 통합 적용
+    ============================ */
+// 1. 리스트 아이템 클릭 시
+trackListItems.forEach((item, index) => {
+  item.addEventListener("click", () => {
+    if (currentIndex === index) {
+      // 이미 선택돼 있는 곡(특히 첫 곡)인데 아직 재생 전이라면 바로 재생
+      if (player.paused) {
+        player.play();
+      }
+    } else {
+      fadeOut(() => {
+        playTrack(index);
+        fadeIn();
+      });
+    }
+  });
+});
+
+// 2. 이전 곡, 다음 곡, 곡 종료 시
+prevBtn.addEventListener("click", () => {
+  fadeOut(() => {
+    playTrack(currentIndex - 1);
+    fadeIn();
+  });
+});
+
+nextBtn.addEventListener("click", () => {
+  fadeOut(() => {
+    playTrack(currentIndex + 1);
+    fadeIn();
+  });
+});
+
+player.addEventListener("ended", () => {
+  fadeOut(() => {
+    playTrack(currentIndex + 1);
+    fadeIn();
+  });
+});
+
+/* ============================
+    ✔ 초기화
+    ============================ */
+player.src = playlist[currentIndex].url;
+player.volume = volumeBar.value; // 초기 볼륨도 슬라이더 값 기준으로 맞춤
+updateActiveTrack(currentIndex);
+
+// 🔊 볼륨 조절 기능
+const volumeIcon = document.getElementById("volumeIcon");
+let lastVolume = 0.4; // 음소거 해제 시 복구할 볼륨 기억
+
+// 볼륨 크기에 따라 아이콘 변경하는 함수
+function updateVolumeIcon(vol) {
+  volumeIcon.className = "fa-solid "; // 기존 클래스 초기화
+  
+  if (vol === 0) {
+    volumeIcon.classList.add("fa-volume-xmark"); // 🔇 음소거
+  } else if (vol < 0.3) {
+    volumeIcon.classList.add("fa-volume-off");   // 🔈 작은 볼륨
+  } else if (vol < 0.7) {
+    volumeIcon.classList.add("fa-volume-low");   // 🔉 중간 볼륨
+  } else {
+    volumeIcon.classList.add("fa-volume-high");  // 🔊 큰 볼륨
+  }
+}
+
+// 볼륨 슬라이더 조절 시 아이콘 업데이트 (중복 리스너 제거, 하나로 통합)
+volumeBar.addEventListener("input", () => {
+  const vol = parseFloat(volumeBar.value);
+  player.volume = vol;
+  updateVolumeIcon(vol);
+});
+
+// 아이콘 클릭 시 음소거 / 음소거 해제 토글
+volumeIcon.addEventListener("click", () => {
+  if (player.volume > 0) {
+    lastVolume = player.volume; // 현재 볼륨 저장
+    player.volume = 0;
+    volumeBar.value = 0;
+    updateVolumeIcon(0);
+  } else {
+    player.volume = lastVolume; // 이전 볼륨으로 복구
+    volumeBar.value = lastVolume;
+    updateVolumeIcon(lastVolume);
+  }
+});
+
+/* ============================
+    ✔ h3 자동 순환 텍스트 (10초 간격)
+============================ */
+const messages = [
+  "사월과 오월의 맑고 서정적인 선율로<br>다시 만나는 세 곡,<br>'화', '바다의 여인', 그리고 '옛사랑'입니다.",
+
+  "통기타 하나 둘러메고<br>교정의 푸른 잔디밭에 둘러앉아<br>노래하던 그 시절로 돌아가 보세요.",
+
+  "빛바랜 노트에 남겨진 기타 코드처럼<br>잊고 지낸 줄 알았던 추억들이<br>세월의 페이지를 넘기며 하나둘 되살아납니다.",
+
+  "잔잔한 파도처럼 밀려오는 그리움,<br>풋풋했던 첫사랑의 설렘을 담은 노래,<br>그 아름다운 추억 속으로 당신을 초대합니다."
+];
+
+let msgIndex = 0;
+const autoText = document.getElementById("autoText");
+
+function rotateText() {
+  msgIndex = (msgIndex + 1) % messages.length;
+
+  // 페이드 아웃
+  autoText.style.opacity = 0;
+
+  setTimeout(() => {
+    autoText.innerHTML = messages[msgIndex];
+    autoText.style.opacity = 1; // 페이드 인
+  }, 600); // 페이드 아웃 후 교체
+}
+
+// 10초 간격으로 순환
+setInterval(rotateText, 10000);
+
+
+  </script>
+</body>
+</html>
